@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Program Kasir Modern</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cash-register"></i> POS System</h1>
+            <div class="date-time" id="dateTime"></div>
+        </header>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="product-section">
+                    <h2><i class="fas fa-shopping-cart"></i> Tambah Produk</h2>
+                    <form id="itemForm" class="product-form">
+                        <div class="form-group">
+                            <label>Nama Produk</label>
+                            <input type="text" id="namaBarang" placeholder="Contoh: Indomie Goreng" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Harga (Rp)</label>
+                                <input type="number" id="hargaBarang" placeholder="0" min="0" step="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Jumlah</label>
+                                <input type="number" id="jumlahBarang" value="1" min="1" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-add">
+                            <i class="fas fa-plus"></i> Tambah ke Keranjang
+                        </button>
+                    </form>
+
+                    <div class="quick-items">
+                        <h3>Produk Cepat</h3>
+                        <div class="quick-buttons">
+                            <button onclick="addQuickItem('Indomie Goreng', 3500)">Indomie Rp 3.500</button>
+                            <button onclick="addQuickItem('Aqua 600ml', 4000)">Aqua Rp 4.000</button>
+                            <button onclick="addQuickItem('Roti Tawar', 12000)">Roti Rp 12.000</button>
+                            <button onclick="addQuickItem('Susu UHT', 8000)">Susu Rp 8.000</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="cart-section">
+                    <h2><i class="fas fa-list"></i> Keranjang Belanja</h2>
+                    <div class="cart-header">
+                        <span id="itemCount">0 item</span>
+                        <button onclick="clearCart()" class="btn-clear">
+                            <i class="fas fa-trash"></i> Kosongkan
+                        </button>
+                    </div>
+                    
+                    <div class="cart-items" id="cartItems">
+                        <div class="empty-cart">
+                            <i class="fas fa-shopping-basket"></i>
+                            <p>Keranjang masih kosong</p>
+                        </div>
+                    </div>
+
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">Rp 0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>PPN (10%):</span>
+                            <span id="ppn">Rp 0</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total:</span>
+                            <span id="totalHarga">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <button onclick="proceedToPayment()" class="btn-checkout" id="checkoutBtn" disabled>
+                        <i class="fas fa-credit-card"></i> Lanjut ke Pembayaran
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Modal -->
+        <div id="paymentModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-money-bill-wave"></i> Pembayaran</h2>
+                    <span class="close" onclick="closePaymentModal()">&times;</span>
+                </div>
+                
+                <div class="payment-details">
+                    <div class="payment-summary">
+                        <h3>Ringkasan Belanja</h3>
+                        <div id="paymentItems"></div>
+                        <div class="payment-total">
+                            <strong>Total yang harus dibayar:</strong>
+                            <span id="paymentTotal">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="payment-methods">
+                        <h3>Metode Pembayaran</h3>
+                        <div class="payment-options">
+                            <label>
+                                <input type="radio" name="paymentMethod" value="cash" checked>
+                                <i class="fas fa-money-bill"></i> Tunai
+                            </label>
+                            <label>
+                                <input type="radio" name="paymentMethod" value="qris">
+                                <i class="fas fa-qrcode"></i> QRIS
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="cashPayment" class="payment-input">
+                        <label>Uang yang dibayar (Rp)</label>
+                        <input type="number" id="uangDibayar" placeholder="0" min="0" step="1000">
+                        <div id="changeCalculation" style="display: none;">
+                            <p>Kembalian: <span id="kembalian">Rp 0</span></p>
+                        </div>
+                    </div>
+
+                    <div id="qrisPayment" class="payment-input" style="display: none;">
+                        <div class="qris-code">
+                            <i class="fas fa-qrcode" style="font-size: 100px;"></i>
+                            <p>Scan QRIS untuk pembayaran</p>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button onclick="processPayment()" class="btn-process">
+                            <i class="fas fa-check"></i> Proses Pembayaran
+                        </button>
+                        <button onclick="closePaymentModal()" class="btn-cancel">
+                            <i class="fas fa-times"></i> Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div id="receiptModal" class="modal">
+            <div class="modal-content receipt">
+                <div class="receipt-header">
+                    <h2>STRUK PEMBELIAN</h2>
+                    <p id="receiptDate"></p>
+                    <p id="receiptTime"></p>
+                </div>
+                
+                <div id="receiptContent"></div>
+                
+                <div class="receipt-actions">
+                    <button onclick="printReceipt()" class="btn-print">
+                        <i class="fas fa-print"></i> Cetak Struk
+                    </button>
+                    <button onclick="newTransaction()" class="btn-new">
+                        <i class="fas fa-plus"></i> Transaksi Baru
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
